@@ -1,53 +1,297 @@
-<!doctype html><html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eeeae2"><meta name="description" content="Yousef Martaa — Software Engineer in Sweden. Practical web, mobile and automation projects, built around real problems."><title>Skills & experience | Yousef Martaa</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="cinematic.css">
-<script src="main.js" defer></script>
-<link rel="stylesheet" href="editorial.css"><script type="module" src="editorial.mjs"></script></head>
-<body class="interior"><a class="skip-link" href="#main">Skip to content</a>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f5ee" />
+    <meta
+      name="description"
+      content="The technical skills, client work and education of Yousef Martaa, Software Engineer in Sweden."
+    />
+    <title>Skills & experience | Yousef Martaa — Software Engineer</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/DM-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/Instrument-Italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+    <link rel="stylesheet" href="interior.css" />
+  </head>
+  <body id="top" class="skills">
+    <a class="skip sr" href="#main">Skip to content</a>
+    <svg style="position:absolute;width:0;height:0" aria-hidden="true">
+      <defs>
+        <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5H19V18" /></symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12H21M13 4l8 8-8 8" /></symbol>
+        <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V3M4 11l8-8 8 8" /></symbol>
+        <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14m-14 0L19 5" /></symbol>
+        <symbol id="menu" viewBox="0 0 24 24"><path d="M2 8H22M2 16H22" /></symbol>
+        <symbol id="list" viewBox="0 0 24 24">
+          <path d="M3 5H5M10 5H22M3 12H5M10 12H22M3 19H5M10 19H22" />
+        </symbol>
+        <symbol id="again" viewBox="0 0 24 24"><path d="M3.3 10a9 9 0 1 1 1 7M3.2 4v6.2h6.2" /></symbol>
+      </defs>
+    </svg>
+    <div class="shell">
+      <header class="between mast">
+        <div class="who">
+          <a href="index.html" aria-label="Yousef Martaa home" class="brand row">
+            <svg class="mark" aria-hidden="true" viewBox="0 0 26 28" fill="currentColor">
+              <path d="M1 6L6 4V26L1 28ZM10 13l5-2v12l-5 2ZM19 2l5-2V21L19 23Z" />
+            </svg>
+            Yousef Martaa
+          </a>
+          <span class="role">Software Engineer, based in Sweden</span>
+          <span class="mobrole">Software Engineer, Sweden</span>
+        </div>
+        <nav class="row nav" aria-label="Main">
+          <a class="desktop" href="projects.html">Projects</a>
+          <a class="desktop" href="skills.html" aria-current="page">Experience</a>
+          <a class="rowlink" href="contact.html">
+            Contact
+            <svg class="icon" aria-hidden="true"><use href="#out" /></svg>
+          </a>
+          <button
+            class="menu"
+            type="button"
+            aria-label="Menu"
+            aria-haspopup="dialog"
+            aria-controls="menuDialog"
+            hidden
+          >
+            <svg class="icon" aria-hidden="true"><use href="#menu" /></svg>
+          </button>
+        </nav>
+      </header>
+    </div>
+    <main id="main" class="shell experience-page" tabindex="-1">
+      <header class="experience-heading">
+        <p class="label section-kicker">Software engineering</p>
+        <h1 class="interior-title">
+          Skills &amp;
+          <em>experience</em>
+        </h1>
+        <p class="education">
+          <strong>B.Sc. Software Development</strong>
+          Kristianstad University, Sweden
+          <br />
+          Expected
+          <time datetime="2027">2027</time>
+        </p>
+      </header>
 
-<header class="site-header shell"><a class="brand" href="index.html" aria-label="Yousef Martaa home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Y. MARTAA</a><span class="header-note">Software Engineer, based in Sweden</span>
-<nav aria-label="Main navigation"><a href="index.html">Home</a><a href="projects.html">Projects</a><a href="skills.html" aria-current="page">Skills</a><a href="contact.html">Contact</a>
-</nav>
-</header>
-<main id="main" tabindex="-1">
-<section class="page-opening shell"><p class="micro">Tools & perspective /</p><h1>From problem<br><em>to working software.</em></h1>
-<div class="page-lede"><p>My work spans interfaces, APIs, data and deployment. The starting point is always the need: who is this for, and what should become easier?</p><p class="micro">B.Sc. Software Development<br>Kristianstad University · Expected 2027</p>
-</div>
-</section>
-<section class="skills-section shell" aria-labelledby="toolkit"><h2 id="toolkit" class="section-title">A practical toolkit.</h2>
-<div class="skill-row"><span class="micro">01 / Interfaces</span><h3>Web & mobile</h3><p>JavaScript · TypeScript · React · Next.js · HTML · CSS · Flutter · Kotlin · Jetpack Compose</p>
-</div>
-<div class="skill-row"><span class="micro">02 / Systems</span><h3>APIs & data</h3><p>Python · FastAPI · Java · Node.js · Express · REST APIs · PostgreSQL · SQL / MySQL · MongoDB · Firebase · Cloudflare D1</p>
-</div>
-<div class="skill-row"><span class="micro">03 / Reliability</span><h3>Access & delivery</h3><p>Authentication · JWT · Password hashing · RBAC · Cloudflare Workers · Vercel · Render</p>
-</div>
-<div class="skill-row"><span class="micro">04 / Collaboration</span><h3>Building together</h3><p>Git · GitHub · Feature branching · Pull requests · Agile / Scrum · Jira · Technical planning · Client communication</p>
-</div>
-</section>
-<section class="experience shell">
-<div class="section-heading"><h2>Experience, with context.</h2><p class="micro">Sweden & remote</p>
-</div>
-<article class="experience-row"><p class="micro">Oct 2026–present / Lund</p>
-<div><h3>BeetlSense AB</h3><p class="project-role">Android developer · Technical consultant / Team lead</p><p>I lead a five-person team, coordinate planning and client communication, and work on sensor-based indoor positioning and in-store navigation.</p>
-</div>
-</article>
-<article class="experience-row"><p class="micro">Jul 2026–present / Remote</p>
-<div><h3>Sukna Collection</h3><p class="project-role">Full-stack developer · Technical consultant</p><p>Building a bilingual commerce platform for a UAE client, translating requirements into customer-facing features and backend systems.</p>
-</div>
-</article>
-<article class="experience-row"><p class="micro">Jun 2026–present / Remote</p>
-<div><h3>Outlier</h3><p class="project-role">AI training & evaluation contributor</p><p>I evaluate voice, text, image, video and code outputs for quality, accuracy and instruction following, including live conversations and agent workflows.</p>
-</div>
-</article>
-</section>
-</main>
-<footer class="site-footer shell">
-<div class="footer-top micro"><span>Have something in mind?</span><span>Based in Sweden · Open to opportunities</span>
-</div><a class="contact-callout" href="contact.html">Let’s talk.<span aria-hidden="true">↗</span></a>
-<div class="footer-contact"><a href="mailto:a.alkendi26@gmail.com">a.alkendi26@gmail.com</a><a href="tel:+46727833392">+46 72 783 33 92</a>
-</div>
-<div class="footer-bottom"><span>Yousef Martaa © 2026</span>
-<nav aria-label="Social links"><a href="https://www.linkedin.com/in/yousef-martaa/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://github.com/Yousef-martaa" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-</nav>
-</div>
-</footer>
-</body></html>
+      <section class="experience-section" aria-labelledby="experience">
+        <div class="experience-intro">
+          <h2 class="label" id="experience">Client and team projects</h2>
+          <p class="experience-lead">I build software around problems I know.</p>
+          <p>My work spans Android apps, web platforms and the services behind them.</p>
+          <a class="rowlink" href="index.html">
+            Selected work
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="role-list">
+          <article class="experience-row">
+            <span class="num" aria-hidden="true">01</span>
+            <div class="role-heading">
+              <h3>BeetleSense AB</h3>
+              <p>Team lead · Android developer</p>
+            </div>
+            <p>
+              I led a team of five building StorePath, an indoor navigation app for shoppers, and handled
+              client communication.
+            </p>
+            <p class="role-notes">
+              Kotlin, Jetpack Compose, PDR and map matching
+              <span>
+                <time datetime="2026-10">Oct 2026</time>
+                · Lund
+              </span>
+            </p>
+          </article>
+          <article class="experience-row">
+            <span class="num" aria-hidden="true">02</span>
+            <div class="role-heading">
+              <h3>BeetleSense AB</h3>
+              <p>Technical consultant · Research</p>
+            </div>
+            <p>
+              In our Research Methodology course, my team studied security risks in apps built with AI coding
+              tools.
+            </p>
+            <p class="role-notes">
+              Research methodology and application security
+              <span><time datetime="2026-11">Nov 2026</time></span>
+            </p>
+          </article>
+          <article class="experience-row">
+            <span class="num" aria-hidden="true">03</span>
+            <div class="role-heading">
+              <h3>Sukna Collection</h3>
+              <p>Full-stack developer · Technical consultant</p>
+            </div>
+            <p>
+              I’m building a bilingual store for a UAE client, with one catalogue for shoppers browsing in
+              Arabic and English.
+            </p>
+            <p class="role-notes">
+              TypeScript, Next.js, FastAPI and PostgreSQL
+              <span>
+                Since
+                <time datetime="2026-07">Jul 2026</time>
+                · Remote
+              </span>
+            </p>
+          </article>
+          <article class="experience-row">
+            <span class="num" aria-hidden="true">04</span>
+            <div class="role-heading">
+              <h3>Outlier</h3>
+              <p>AI training and evaluation contributor</p>
+            </div>
+            <p>
+              I review text, code, images, video and voice responses for accuracy and how well they follow
+              instructions, including in live conversations and agent workflows.
+            </p>
+            <p class="role-notes">
+              Model evaluation and instruction following
+              <span>
+                Since
+                <time datetime="2026-06">Jun 2026</time>
+                · Remote
+              </span>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="experience-section toolkit" aria-labelledby="toolkit">
+        <div class="experience-intro">
+          <h2 class="label" id="toolkit">Technical skills</h2>
+          <a class="rowlink" href="index.html">
+            Selected work
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="role-list">
+          <div class="skill-row">
+            <span class="num" aria-hidden="true">01</span>
+            <h3>Web &amp; mobile</h3>
+            <p>JavaScript · TypeScript · React · Next.js · HTML · CSS · Flutter · Kotlin · Jetpack Compose</p>
+          </div>
+          <div class="skill-row">
+            <span class="num" aria-hidden="true">02</span>
+            <h3>APIs &amp; data</h3>
+            <p>
+              Python · FastAPI · Java · Node.js · Express · REST APIs · PostgreSQL · SQL / MySQL · MongoDB ·
+              Firebase · Cloudflare D1
+            </p>
+          </div>
+          <div class="skill-row">
+            <span class="num" aria-hidden="true">03</span>
+            <h3>Access &amp; delivery</h3>
+            <p>Authentication · JWT · Password hashing · RBAC · Cloudflare Workers · Vercel · Render</p>
+          </div>
+          <div class="skill-row">
+            <span class="num" aria-hidden="true">04</span>
+            <h3>Building together</h3>
+            <p>
+              Git · GitHub · Feature branching · Pull requests · Agile / Scrum · Jira · Technical planning ·
+              Client communication
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="shell between">
+        <a href="contact.html" class="big">
+          Let’s talk.
+          <svg class="icon" aria-hidden="true"><use href="#out" /></svg>
+        </a>
+        <div class="footlinks">
+          <a
+            class="rowlink"
+            href="https://www.linkedin.com/in/yousef-martaa/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            LinkedIn
+            <svg class="icon" aria-hidden="true"><use href="#out" /></svg>
+          </a>
+          <a class="rowlink" href="#top">
+            Back to top
+            <svg class="icon" aria-hidden="true"><use href="#up" /></svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+    <dialog id="menuDialog" aria-label="Navigation">
+      <div class="panel menu-panel">
+        <div class="between mast">
+          <div class="who">
+            <a href="index.html" aria-label="Yousef Martaa home" class="brand row">
+              <svg class="mark" aria-hidden="true" viewBox="0 0 26 28" fill="currentColor">
+                <path d="M1 6L6 4V26L1 28ZM10 13l5-2v12l-5 2ZM19 2l5-2V21L19 23Z" />
+              </svg>
+              Yousef Martaa
+            </a>
+            <span class="role">Software Engineer, based in Sweden</span>
+            <span class="mobrole">Software Engineer, Sweden</span>
+          </div>
+          <button type="button" data-close aria-label="Close menu" autofocus>
+            <svg class="icon" aria-hidden="true"><use href="#cross" /></svg>
+          </button>
+        </div>
+        <p class="label">Navigation</p>
+        <nav aria-label="Mobile">
+          <a href="index.html">
+            Selected work
+            <small>Back to the reel</small>
+            <svg class="icon" aria-hidden="true"><use href="#out" /></svg>
+          </a>
+          <a href="index.html#catalogue">
+            Project index
+            <small>Six selected projects</small>
+            <svg class="icon" aria-hidden="true"><use href="#out" /></svg>
+          </a>
+          <a href="projects.html">
+            All projects
+            <small>GitHub repositories and case studies</small>
+            <svg class="icon" aria-hidden="true"><use href="#out" /></svg>
+          </a>
+          <a href="skills.html" aria-current="page">
+            Experience
+            <small>Roles, education and skills</small>
+            <svg class="icon" aria-hidden="true"><use href="#out" /></svg>
+          </a>
+          <a href="contact.html">
+            Contact
+            <small>Send a message or reach me directly</small>
+            <svg class="icon" aria-hidden="true"><use href="#out" /></svg>
+          </a>
+        </nav>
+        <div class="between">
+          <a
+            class="rowlink"
+            href="https://github.com/Yousef-martaa"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+            <svg class="icon" aria-hidden="true"><use href="#out" /></svg>
+          </a>
+          <a
+            class="rowlink"
+            href="https://www.linkedin.com/in/yousef-martaa/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            LinkedIn
+            <svg class="icon" aria-hidden="true"><use href="#out" /></svg>
+          </a>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

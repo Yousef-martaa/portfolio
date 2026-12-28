@@ -1,57 +1,47 @@
-import { element, cover, projectActions } from './render.mjs';
+import { element, projectActions } from './render.mjs';
+import { illustration } from './cover-art.mjs';
+import { preparePanel } from './panel.mjs';
 
-export function installProjectDetails(document) {
-  const dialog = element(document, 'dialog', 'project-dialog');
-  dialog.setAttribute('aria-labelledby', 'detailTitle');
-  const heading = element(document, 'header', 'detail-heading');
-  const category = element(document, 'p', 'micro');
-  const close = element(document, 'button', 'detail-close', 'Back to the work ×'); close.type = 'button';
-  close.setAttribute('aria-label', 'Close project details'); heading.append(category, close);
-  const content = element(document, 'div', 'detail-content');
-  const footer = element(document, 'footer', 'detail-footer');
-  dialog.append(heading, content, footer); document.body.append(dialog);
-  let trigger, closing, previousOverflow, restored = true;
-  function restorePage() {
-    if (restored) return;
-    restored = true;
-    document.documentElement.style.overflow = previousOverflow || '';
-    document.body.classList.remove('details-open');
-    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
-  }
-  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  async function dismiss() {
-    if (closing || !dialog.open) return;
-    closing = true;
-    dialog.classList.add('is-leaving');
-    if (!reduced()) await Promise.all(dialog.getAnimations().map(animation => animation.finished.catch(() => {})));
-    dialog.close(); restorePage(); dialog.classList.remove('is-leaving'); closing = false;
-  }
-  close.addEventListener('click', dismiss);
-  dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss(); });
-  dialog.addEventListener('close', restorePage);
-  dialog.addEventListener('keydown', event => {
-    if (event.key !== 'Tab') return;
-    const controls = [...dialog.querySelectorAll('button:not(:disabled), a[href]')];
-    const first = controls[0], last = controls.at(-1);
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+export function installProjectDetails(doc) {
+  const dialog = doc.getElementById('dialog');
+  const body = doc.getElementById('modalBody');
+  const { open } = preparePanel(dialog, () => body.replaceChildren());
+  const node = (...args) => element(doc, ...args);
+  doc.addEventListener('project:open', (event) => {
+    const { project: p, trigger } = event.detail;
+    if (dialog.open) return;
+    const scene = p.scene;
+    doc.getElementById('modalLabel').textContent = scene?.category || p.category;
+    const title = node('h2', '', scene?.label || p.name);
+    title.id = 'modalHeading';
+    const role = scene ? [scene.credit, scene.role].join('   /   ') : p.role;
+    body.replaceChildren(title, node('p', 'lab', role));
+    if (scene) {
+      const mini = node('div', 'mini');
+      mini.setAttribute('role', 'img');
+      mini.setAttribute('aria-label', scene.alt);
+      mini.append(illustration(p.motif));
+      body.append(mini, node('p', '', scene.detail), node('p', '', scene.scope));
+    } else {
+      if (p.image) {
+        const preview = node('div', 'mini');
+        const image = node('img');
+        image.alt = p.imageAlt || p.name;
+        image.addEventListener('error', () => preview.remove());
+        image.src = p.image;
+        preview.append(image);
+        body.append(preview);
+      }
+      body.append(node('p', '', p.description));
+    }
+    if (p.statuses?.length) body.append(node('p', 'lab', p.statuses.join(' · ')));
+    if (p.technology) body.append(node('h3', '', 'Tools & methods'), node('p', 'lab', p.technology));
+    if (p.site || p.code) body.append(projectActions(doc, p));
+    if (scene) {
+      const contact = node('a', 'primary', 'Get in touch ↗');
+      contact.href = 'contact.html';
+      body.append(contact);
+    }
+    open(trigger);
   });
-  document.addEventListener('project:open', event => {
-    const project = event.detail.project;
-    trigger = event.detail.trigger; closing = false; restored = false;
-    category.textContent = `${project.category} / Project overview`;
-    const left = element(document, 'div', 'detail-title-column');
-    const title = element(document, 'h2', '', project.name); title.id = 'detailTitle';
-    left.append(title, cover(document, project, 0));
-    const copy = element(document, 'div', 'detail-copy');
-    copy.append(element(document, 'p', 'detail-description', project.description), element(document, 'p', 'project-role', project.role));
-    if (project.statuses.length) copy.append(element(document, 'p', 'status-label', project.statuses.join(' · ')));
-    copy.append(element(document, 'p', 'detail-tech', project.technology));
-    content.replaceChildren(left, copy);
-    footer.replaceChildren(element(document, 'p', 'micro', 'Purpose first. Then the technology.'), projectActions(document, project));
-    previousOverflow = document.documentElement.style.overflow;
-    dialog.showModal(); document.documentElement.style.overflow = 'hidden';
-    document.body.classList.add('details-open'); close.focus({ preventScroll: true });
-  });
-  return dialog;
 }

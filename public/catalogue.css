@@ -1,0 +1,286 @@
+.all-work {
+  color: var(--ink);
+  padding-block: clamp(40px, 3.64vw, 64px) clamp(72px, 8vw, 144px);
+}
+.all-work :focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 3px;
+}
+.all-work .rowlink {
+  color: var(--cobalt);
+  min-height: 44px;
+  font-size: clamp(1rem, 1.18vw, 1.125rem);
+}
+.catalogue-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 62.88%) minmax(0, 1fr);
+  grid-template-areas: 'title lead' 'title github' 'status status';
+  align-items: start;
+}
+.catalogue-title { grid-area: title; }
+.catalogue-title .label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(.75rem, .98vw, .875rem);
+  font-weight: 600;
+  letter-spacing: .1em;
+  color: var(--muted);
+}
+.catalogue-title .label::before {
+  content: '';
+  width: .68em;
+  height: .68em;
+  background: var(--cobalt);
+  border-radius: 50%;
+}
+.catalogue-title h1,
+.catalogue-cases > h2 {
+  margin-left: -.04em;
+  font-weight: 500;
+  font-size: clamp(4.5rem, 7.85vw, 8.625rem);
+  line-height: 1;
+  letter-spacing: -.062em;
+}
+.catalogue-title em,
+.catalogue-cases em {
+  color: var(--cobalt);
+  font: italic 400 1.2em/1 'Instrument', serif;
+  letter-spacing: -.023em;
+}
+.catalogue-lede {
+  grid-area: lead;
+  margin-top: clamp(24px, 3vw, 48px);
+  max-width: 20em;
+  font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+  line-height: 1.35;
+  letter-spacing: -.012em;
+}
+.catalogue-github {
+  grid-area: github;
+  justify-self: start;
+  margin-top: 16px;
+}
+.collection-status {
+  grid-area: status;
+  display: flex;
+  align-items: center;
+  gap: 4px 24px;
+  flex-wrap: wrap;
+  min-height: 68px;
+  margin-top: 40px;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  padding-block: 10px;
+}
+#projectsStatus {
+  font-size: clamp(1.063rem, 1.32vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -.012em;
+}
+.collection-order {
+  color: var(--muted);
+  font-size: clamp(1rem, 1.18vw, 1.125rem);
+  letter-spacing: -.012em;
+  margin-left: auto;
+}
+.catalogue noscript p { margin-top: 24px; }
+#showMore {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 32px auto 0;
+  white-space: normal;
+}
+#showMore::before { content: '↓'; order: 1; }
+.catalogue-cases { margin-top: clamp(64px, 7.2vw, 128px); }
+.catalogue-cases > h2 {
+  font-size: clamp(3rem, 5vw, 5.5rem);
+  margin-bottom: 32px;
+}
+#caseStudies { border-top: 1.5px solid var(--ink); }
+
+/* The transparent toggle spans the title, owner and language. Links below it
+   remain independent controls and the caption can grow on narrow screens. */
+.catalogue-project {
+  display: grid;
+  grid-template-columns: 6.2% minmax(0, 1fr) 21% calc(18.6% - 44px) 44px;
+  grid-template-rows: minmax(84px, auto) auto auto auto;
+  align-items: center;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+.catalogue-project .project-copy,
+.catalogue-meta { display: contents; }
+.catalogue-project .num,
+.catalogue-name,
+.catalogue-owner,
+.catalogue-language {
+  grid-row: 1;
+  padding-block: 16px 21px;
+}
+.catalogue-project .num {
+  grid-column: 1;
+  font-size: .9375rem;
+  color: var(--muted);
+}
+.catalogue-name {
+  grid-column: 2;
+  padding-right: 24px;
+  font-size: clamp(1.5rem, 2.15vw, 2.125rem);
+  line-height: 1.22;
+  font-weight: 500;
+  letter-spacing: -.039em;
+  transition: color .22s ease;
+}
+.catalogue-owner,
+.catalogue-language {
+  color: var(--muted);
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
+  line-height: 1.4;
+  padding-right: 16px;
+  letter-spacing: -.012em;
+}
+.catalogue-owner { grid-column: 3; }
+.catalogue-language { grid-column: 4; }
+.catalogue-owner:only-child { grid-column: 3 / 5; }
+.catalogue-toggle {
+  position: relative;
+  grid-area: 1 / 1 / 2 / -1;
+  align-self: stretch;
+  min-height: 44px;
+}
+.catalogue-plus {
+  position: absolute;
+  top: calc(50% - 2px);
+  right: 5px;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+}
+.catalogue-plus::before, .catalogue-plus::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+}
+.catalogue-plus::after {
+  transform: rotate(90deg);
+  transition: transform .32s var(--ease);
+}
+.catalogue-toggle[aria-expanded=true] .catalogue-plus::after { transform: none; }
+.catalogue-project:has(.catalogue-toggle[aria-expanded=true], .catalogue-toggle:focus-visible) .catalogue-name {
+  color: var(--cobalt);
+}
+@media (hover: hover) {
+  .catalogue-project:has(.catalogue-toggle:hover) .catalogue-name { color: var(--cobalt); }
+}
+.catalogue-context,
+.catalogue-description,
+.catalogue-project .project-actions {
+  grid-column: 2 / -2;
+  letter-spacing: -.012em;
+}
+.catalogue-context {
+  grid-row: 2;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.18vw, 1.125rem);
+  font-weight: 500;
+  line-height: 1.4;
+  margin-top: -6px;
+  margin-bottom: 9px;
+}
+.catalogue-description {
+  grid-row: 3;
+  font-size: clamp(1.125rem, 1.53vw, 1.375rem);
+  max-width: 47em;
+  line-height: 1.45;
+}
+.catalogue-project .project-actions {
+  grid-row: 4;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px clamp(20px, 2.2vw, 40px);
+  margin: 11px 0 12px;
+}
+.catalogue-project .rowlink { font-size: clamp(1rem, 1.25vw, 1.125rem); }
+.catalogue-project .explore-project:not(:first-child) {
+  color: var(--muted);
+  font-size: 1rem;
+}
+@media (max-width: 1100px) {
+  .catalogue-intro { grid-template-columns: 56% minmax(0, 1fr); }
+  .catalogue-title h1 { margin-top: 12px; }
+  .catalogue-project { grid-template-columns: 6% minmax(0, 1fr) 23% 16% 44px; }
+  .catalogue-name, .catalogue-owner, .catalogue-language { padding-right: 12px; }
+}
+@media (max-width: 760px) {
+  .all-work { padding-block: 28px 64px; }
+  .catalogue-intro {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas: 'title title' 'lead lead' 'status github';
+    column-gap: 12px;
+    align-items: center;
+    border-bottom: 1px solid var(--ink);
+  }
+  .catalogue-title .label { font-size: .75rem; gap: 10px; }
+  .catalogue-title h1 {
+    margin-top: 3px;
+    font-size: clamp(3.125rem, 15.4vw, 5.625rem);
+  }
+  .catalogue-title em { font-size: 1.23em; }
+  .catalogue-lede {
+    max-width: 30em;
+    margin-block: 19px 21px;
+    font-size: 1rem;
+    line-height: 1.44;
+  }
+  .collection-status { margin-top: 0; border: 0; min-height: 62px; }
+  #projectsStatus { font-size: .9375rem; }
+  .collection-order { display: none; }
+  .all-work .catalogue-github {
+    font-size: .875rem;
+    margin-top: 0;
+    justify-self: end;
+    gap: 6px;
+  }
+  .catalogue-cases > h2 { margin-bottom: 24px; }
+  .catalogue-project {
+    grid-template-columns: clamp(28px, 8.45vw, 40px) minmax(0, 1fr) 30px;
+    grid-template-rows: auto auto auto auto auto;
+  }
+  .catalogue-name {
+    padding: 18px 0 3px;
+    font-size: clamp(1.25rem, 5.64vw, 1.625rem);
+    letter-spacing: -.037em;
+  }
+  .catalogue-project .num {
+    align-self: start;
+    font-size: .75rem;
+    padding: 25px 0 0;
+  }
+  .catalogue-meta {
+    display: block;
+    grid-area: 2 / 2 / 3 / -1;
+    padding-block: 0 14px;
+    font-size: .875rem;
+    line-height: 1.4;
+  }
+  .catalogue-owner,
+  .catalogue-language { padding: 0; font-size: inherit; }
+  .catalogue-language::before { content: '/'; margin-inline: .75em; }
+  .catalogue-toggle { grid-row: 1 / 3; }
+  .catalogue-plus { top: 32px; right: 2px; }
+  .catalogue-context, .catalogue-description, .catalogue-project .project-actions { grid-column: 2 / -1; }
+  .catalogue-context.personal { display: none; }
+  .catalogue-context { grid-row: 3; font-size: .9375rem; margin: 2px 0 8px; }
+  .catalogue-description { grid-row: 4; font-size: 1rem; margin-top: 4px; }
+  .catalogue-project .project-actions { grid-row: 5; gap: 0 20px; margin-block: 10px 9px; }
+  .catalogue-project .explore-project:not(:first-child) { font-size: .9375rem; }
+  #showMore { margin-top: 22px; }
+}
