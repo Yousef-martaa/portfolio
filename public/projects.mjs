@@ -28,7 +28,8 @@ export function normalizeProject(repo, override = undefined) {
   const owner = fullName?.split('/')[0];
   const org = repo?.owner?.type === 'Organization' || (owner && owner.toLowerCase() !== 'yousef-martaa');
   return {
-    id: repo?.id || editorial.key, fullName, name: editorial.name || repo?.name || 'Untitled project',
+    id: repo?.id || editorial.key, fullName,
+    scene: editorial.scene, name: editorial.name || repo?.name || 'Untitled project',
     caption: editorial.caption || editorial.category || repo?.language || 'A public project, open to explore.',
     captionCredit: editorial.captionCredit,
     description: editorial.description || (typeof repo?.description === 'string' && repo.description) || 'A public repository. Explore the source for more context.',

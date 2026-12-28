@@ -1,52 +1,56 @@
-# Yousef Martaa — portfolio
+# Yousef Martaa — portfolio V3
 
-Four static HTML pages, shared CSS and native browser JavaScript modules. No frontend build step, framework migration or new dependencies. GitHub projects load directly in the visitor’s browser; `api/contact.js` is a separate CommonJS serverless function using Nodemailer.
+Four HTML pages share CSS, local fonts and native JavaScript modules. The frontend runs directly from `public/` with no bundler. The existing serverless contact function lives in `api/contact.js`.
 
-## Local preview and checks
+## Local preview
+
+Use Node.js 22 or newer and run these commands from the repository root.
 
 ```sh
 npm ci
 npm test
 npm run check
-npm run preview
+npm run preview:mock
 ```
 
-Open **http://127.0.0.1:8765/**. Routes: `/` (also `/index.html`), `/projects.html`, `/skills.html`, `/contact.html`. Set `PORT` to change the port.
+Open [the portfolio](http://127.0.0.1:8765/). The four pages are [Selected work](http://127.0.0.1:8765/index.html), [All projects](http://127.0.0.1:8765/projects.html), [Experience](http://127.0.0.1:8765/skills.html) and [Contact](http://127.0.0.1:8765/contact.html).
 
-`npm run preview` serves only `public/`, plus an explicit 503 response for contact POSTs. **It never sends email and does not emulate the deployed function.** Use `npm run preview:mock` to exercise form success: it validates fields and returns a mock response without SMTP. Run only one preview command per port.
+Both preview commands use the live public GitHub API. Both keep mail disabled. `npm run preview:mock` validates the request and simulates success. `npm run preview` returns HTTP 503 for form submissions. Only one preview can listen on each port. In Git Bash, use `PORT=8766 npm run preview:mock` if port 8765 is already busy.
 
-`npm test` covers discovery, safe rendering/link selection, contact validation and mocked SMTP success/failure, routes and deployment exclusion. `npm run check` syntax-checks JavaScript and validates JSON.
+## Adding a project
 
-Optional real-browser checks: start isolated headless Chrome with `--remote-debugging-port=9223` and a temporary `--user-data-dir`, run `npm run preview:mock`, then `node scripts/browser-check.mjs`. This uses Chrome DevTools without a browser-test dependency. It checks routes at 1440/390/320px, keyboard/touch/scroll/reduced motion, discovery fixtures and mock contact interactions. Screenshots/results go to the OS temp folder `portfolio-cobalt-validation`. Chrome and a WebSocket-capable Node runtime (Node 22 used here) are required. Run `node scripts/interaction-check.mjs` against the same preview/browser for focused first/middle/last vertical scrolling, horizontal wheel and drag, hint dismissal, native cursors, vertical/diagonal touch, dialog focus and reduced-motion checks at 1440/390/320px.
+Create a public, non-fork repository on [Yousef-martaa](https://github.com/Yousef-martaa) or in an organization returned by the account’s public GitHub memberships. On the next load of **All projects**, the browser requests the current catalogue. No edit to this portfolio or new build is required. GitHub’s visibility rules, cache and API availability affect how soon a change appears.
 
-## Automatic GitHub discovery
+- `public/discovery.mjs` requests all pages for the owner, public organizations and each organization’s repositories. It excludes the portfolio itself, private repositories and forks. It deduplicates by numeric ID and sorts by most recent update, then full repository name.
+- Each request times out after 12 seconds. Up to three organization requests run concurrently. When a source fails, the page keeps successful results, offers a retry and retains a direct GitHub link. No access token or persistent inventory is stored.
+- `public/catalogue.mjs` and `public/render.mjs` render 12 entries at a time. Show more reveals the next group. New repositories work with a name alone. Their text comes from GitHub and is inserted as plain text. Archived, disabled and template repositories retain status labels.
+- `public/projects.mjs` uses a verified site override when present, then a valid project homepage. The repository link remains available. Only HTTP(S) links without embedded credentials are accepted. GitHub profile, documentation and badge URLs are excluded from app links.
+- `public/project-data.mjs` adds optional context by exact `owner/repository` identity. Local case studies without a matching public result stay in a separate section. No repository must be added to this file to appear in the catalogue.
 
-`public/discovery.mjs` discovers every eligible public repository from `Yousef-martaa` and the account’s public organizations on each Projects visit/reload. Pagination covers user repositories, organizations and every organization’s repositories. Forks/private data are excluded; archived/disabled/template repositories remain with status labels. Results deduplicate by numeric repository ID and sort globally by `updated_at` descending, then `full_name` ascending.
+## Editing the six selected projects
 
-At most three organization chains run concurrently. Requests time out after 12 seconds. Failed pages retain completed results; loading, empty, partial and total-error messages provide a GitHub fallback and Retry when needed. Rate limits stop the affected chain with a useful message; there is no automatic retry loop. Only a page-local shared promise is used, with normal HTTP caching. No persistent cache, token, build-time catalogue, service worker or manual refresh requirement is introduced.
+The home sequence is StorePath, Vilvia, Sukna Collection, AutoOps, StaffSync and AR&MF. Its illustrations and case studies work even when GitHub is unavailable. Edit the existing `curated` entries in `public/project-data.mjs` to change their copy, colors, case studies or order. The first entry presents StorePath under “Indoor navigation”, with BeetleSense AB as client.
 
-The catalogue progressively reveals 12 entries at a time. Every eligible entry stays available through “Show more”. Organization ownership does not assume personal contribution.
+`public/reel.mjs` controls the opening, project changes and expandable index. A horizontal drag on the illustration, buttons and focused arrow keys change projects. The browser handles vertical scrolling and pinch zoom. The short drag hint disappears on use. The project details and mobile menu use native dialogs with focus return and Escape. Reduced motion skips the animated reveals. Shared styles live in `public/style.css`, with page-specific layouts in `cinematic.css`, `catalogue.css` and `interior.css`.
 
-## Editorial content, assets and links
+The illustrations in `public/cover-art.mjs` use local SVG compositions and the existing public screenshots. DM Sans and Instrument Serif are served from `public/fonts/`, alongside their OFL licenses. [Project links and provenance](docs/PROJECT-LINKS.md) records the source of the existing destinations. The earlier fidelity and validation reports in `docs/` describe V2.
 
-`public/project-data.mjs` holds optional descriptions, verified full `owner/repo` identities, home order, screenshot paths and palettes. **It is not an allowlist.** Unknown repositories automatically get a neutral concept cover, name, description, language and repository link. A new public repository requires no metadata edit or rebuild.
+## Verification
 
-Home order: AutoOps, Vilvia, Sukna Collection, BeetlSense, StaffSync, AR&MF. CV-backed overviews without established public repositories remain separate case studies, without invented code links. Existing featured work remains represented. Both pages use `public/projects.mjs` for normalization/link selection and `public/render.mjs` for safe DOM construction.
+`npm test` checks discovery, pagination, links, rendering, retry, mocked contact handling and the four local routes. `npm run check` validates JavaScript syntax and JSON configuration.
 
-The cinematic experience lives in `public/reel.mjs` and `public/cinematic.css`: one opening timeline, full-bleed scenes, pointer dragging, touch, horizontal trackpad input, arrows, keyboard, a reel/index switch and synchronized captions. Vertical wheel input scrolls the page at every slide. Clearly horizontal trackpad input navigates the reel; Ctrl/Shift+wheel bypass it. A small control-side hint disappears after the first drag that changes projects. `public/cover-art.mjs` defines purpose-specific concept compositions alongside authentic screenshots. `public/project-details.mjs` provides the shared native modal on Home and Projects, including focus containment/return, Escape and reduced-motion transitions. Skills and Contact share page/section entrance motion through `public/page-motion.mjs`.
+For the optional browser checks, start a separate local Chromium instance with a temporary profile, `--remote-debugging-address=127.0.0.1` and `--remote-debugging-port=9223`. Keep the mock preview running, then run the following from the repository root.
 
-For direct design verification, run `node scripts/compare-reference.mjs` (baseline) or set `COMPARISON_PHASE=after` for the updated comparison. It opens the actual local `portfolio-handoff/design-reference.html` in Chrome and compares every route at 1440/390px. `node scripts/fidelity-check.mjs` captures opening phases and every project/detail view at 1440/390/320px, checking live drag, wheel/trackpad, boundary release, touch, keyboard, the index switch, caption synchronization, modal focus and reduced motion. These scripts need the same isolated Chrome/preview setup as the browser checks; output stays in the OS temp directory `portfolio-fidelity`.
+```sh
+node scripts/browser-check.mjs
+node scripts/interaction-check.mjs
+node scripts/fidelity-check.mjs
+```
 
-Link order: verified explicit site override → valid project-specific GitHub homepage → public repository. Site/code actions remain distinct. Only HTTP(S) destinations without credentials are accepted; obvious repository/profile, badge and documentation URLs are not deployed-app actions. Repository owners supply homepage metadata; URL syntax alone does not prove availability. No browser HEAD checks or runtime README scraping occur. Provenance, unresolved identities and asset sources: [docs/PROJECT-LINKS.md](docs/PROJECT-LINKS.md).
+These checks use controlled responses. They exercise unlisted projects, recovery, contact states, pointer and keyboard interactions, scrolling, reduced motion and case studies. Set `PREVIEW_URL` for a different local port. Captures go under `portfolio-v3-validation` in the OS temporary directory. Optional `node scripts/compare-reference.mjs` pairs captures with a trusted local V3 reference supplied through `REFERENCE_HTML`.
 
-CV copy follows the user-supplied handoff’s transcription; the original PDF was not in this checkout. Covers are labeled concept illustrations unless showing authentic public interfaces. Screenshots retain original colors. Neutral concepts do not claim official branding. No handoff photograph/reference artwork is shipped.
+## Contact and hosting
 
-## Contact and Vercel
+The form sends JSON to `/api/contact` containing name, email, optional subject and message. The browser checks fields, blocks duplicate in-flight submissions, retains drafts on failure and announces status. The server validates the data independently. Direct email, phone, LinkedIn and GitHub links are also available.
 
-POST `/api/contact` accepts JSON `name`, `email`, optional `subject`, and `message`. Required strings, email, types, lengths and header fields are validated. The browser blocks duplicate in-flight submissions and keeps input after failure. Success resets/hides the form and focuses accessible feedback. Email, telephone, GitHub and LinkedIn alternatives remain.
-
-Configure server-only `EMAIL_USER` and `EMAIL_PASS` in Vercel. Gmail SMTP uses TLS on port 465; sender/recipient use `EMAIL_USER`, with the visitor’s email as `replyTo`. Never put credentials in `public/` or commit them. Tests inject a mock transport; no email was sent.
-
-`vercel.json` selects static `public/` output with no framework build. Keep root `api/contact.js` as a Node serverless function. `.vercelignore` excludes `portfolio-handoff/`, docs/tests/preview scripts and environment files from uploads; the local server cannot expose them either. Dashboard overrides and deployed runtime still require verification before future deployment. No push, merge or deployment was performed.
-
-
+Keep `EMAIL_USER` and `EMAIL_PASS` on the server. Gmail SMTP uses TLS on port 465 with the visitor’s address as the reply-to. Never commit credentials or include them in `public/`. The existing `vercel.json` selects `public/` for static output. Keep `api/contact.js` at the repository root under `api/`. A local preview does not exercise SMTP or Vercel dashboard settings.
