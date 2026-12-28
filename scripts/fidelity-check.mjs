@@ -1,106 +1,106 @@
-import fs from 'node:fs/promises';
-import os from 'node:os';
-import path from 'node:path';
+// Capture each scene and its panel, checking the production DOM at every size.
 import assert from 'node:assert/strict';
-import { openBrowserPage, pause } from './cdp.mjs';
+import path from 'node:path';
+import { openBrowserPage, origin, output, pause, viewports } from './cdp.mjs';
+
 const page = await openBrowserPage();
-const output = path.join(os.tmpdir(), 'portfolio-fidelity'); await fs.mkdir(output, { recursive: true });
-const origin = process.env.PREVIEW_URL || 'http://127.0.0.1:8765';
-const results = [];
-const active = () => page.evaluate('Number(document.getElementById("projectReel").dataset.active)');
-const key = async (key, type = 'keyDown') => {
-  const code = { Escape: 27, Home: 36, End: 35, ArrowLeft: 37, ArrowRight: 39, Tab: 9 }[key] || 0;
-  await page.send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
-};
-async function press(value) { await key(value); await key(value, 'keyUp'); }
-async function capture(name) { await page.screenshot(path.join(output, name + '.png')); }
-async function box(selector) { return page.evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()`); }
-async function scrollToReel() { await page.evaluate('document.getElementById("reelViewport").scrollIntoView({behavior:"instant",block:"start"})'); await pause(150); }
-try {
-  for (const width of (process.env.FIDELITY_WIDTHS || '1440,390,320').split(',').map(Number)) {
-    await page.size(width, 1000);
-    // Capture the actual coordinated opening, not just its final pose.
-    await page.navigate(origin + '/');
-    await page.waitFor('document.querySelector("#projectReel")?.dataset.opening === "playing"');
-    const initial = await page.evaluate(`({nameAnimations:document.querySelectorAll('.letter>span').length,playing:document.getAnimations().map(a=>({target:a.effect.target.className,delay:a.effect.getTiming().delay,duration:a.effect.getTiming().duration}))})`);
-    assert(initial.playing.some(a => a.target === 'reel-curtain'));
-    assert(initial.playing.some(a => a.target === 'reel-rail'));
-    await capture(`${width}-opening-early`); await pause(650); await capture(`${width}-opening-middle`);
-    await page.waitFor('document.getElementById("projectReel").dataset.opening === "complete"');
-    await capture(`${width}-opening-complete`);
-    assert.equal(await active(), 0);
-    assert.equal(await page.evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-    const slide = await box('.reel-slide'), viewport = await box('#reelViewport');
-    assert.equal(slide.height, width > 700 ? Math.max(470, Math.min(width * .43, 680)) : 480);
-    assert(slide.width < viewport.width * .93, 'Neighbor preview is visible');
+const { evaluate, waitFor, press } = page;
+const capture = name => page.screenshot(path.join(output, name + '.png'), false);
+const active = () => evaluate('Number(document.querySelector("#current").textContent)');
+const settled = selector => waitFor(`document.querySelector(${JSON.stringify(selector)}).getAnimations({ subtree: true })
+  .every(a => a.playState !== "running" || a.effect.getTiming().iterations === Infinity)`);
 
-    // All scenes have distinct artwork, update the caption and open real details.
-    for (let i = 0; i < 6; i++) {
-      await page.evaluate(`document.querySelectorAll('.reel-dot')[${i}].click()`); await pause(1400);
-      const state = await page.evaluate('({name:document.querySelector(".is-current .shot-title").textContent,caption:document.getElementById("captionName").textContent,motif:document.querySelector(".is-current .scene-art").className,ink:document.getElementById("projectReel").style.getPropertyValue("--reel-ink")})');
-      assert.equal(state.name, state.caption);
-      assert.equal(await page.evaluate('document.querySelectorAll(".reel-slide:not([inert])").length'), 1);
-      await scrollToReel(); await capture(`${width}-scene-${i}`);
-      await page.evaluate('document.querySelector(".is-current .explore-project").click()');
-      await page.waitFor('document.querySelector("dialog").open'); await pause(750);
-      assert.equal(await page.evaluate('document.getElementById("detailTitle").textContent'), state.name);
-      assert.equal(await page.evaluate('document.activeElement.className'), 'detail-close');
-      assert.equal(await page.evaluate('document.documentElement.style.overflow'), 'hidden');
-      const outside = await page.evaluate('document.querySelector(".brand").focus();document.activeElement.className');
-      assert.notEqual(outside, 'brand', 'Native modal prevents background focus');
-      await capture(`${width}-details-${i}`);
-      await press('Escape'); await page.waitFor('!document.querySelector("dialog").open && !document.body.classList.contains("details-open") && document.activeElement.className === "explore-project"');
-      assert.equal(await page.evaluate('document.activeElement.className'), 'explore-project', `Focus return at ${width}px, scene ${i}`);
-      assert.equal(await page.evaluate('document.documentElement.style.overflow'), '');
+async function panel(selector, title, captureName) {
+  const button = `document.querySelector(${JSON.stringify(selector)})`;
+  await evaluate(`${button}.focus({ preventScroll: true }); ${button}.click()`);
+  await waitFor('document.querySelector("#dialog").open && document.activeElement.id === "close"');
+  await settled('#dialog');
+  assert.equal(await evaluate('document.querySelector("#modalHeading").textContent.trim()'), title);
+  assert.equal(await evaluate('getComputedStyle(document.documentElement).overflowY'), 'hidden');
+  assert(await evaluate(`(() => {
+    const panel = document.querySelector('#dialog .panel');
+    return panel.scrollWidth <= panel.clientWidth && panel.getBoundingClientRect().right <= innerWidth + 1;
+  })()`), 'No sideways scrolling in the detail panel');
+  await evaluate('document.querySelector(".brand").focus()');
+  assert(await evaluate('document.activeElement.closest("#dialog") !== null'), 'Background remains inert');
+  await capture(captureName);
+  await evaluate('document.querySelector("#dialog .panel").scrollTop = 5000');
+  assert(await evaluate('document.querySelector("#close").getBoundingClientRect().top >= 0'), 'Close remains reachable');
+  await press('Escape');
+  await waitFor(`!document.querySelector('#dialog').open && document.activeElement === ${button}`);
+  assert.notEqual(await evaluate('getComputedStyle(document.documentElement).overflowY'), 'hidden');
+}
+
+async function checkScenes(width) {
+  const colours = new Set(), labels = new Set();
+  const nextY = await evaluate('document.querySelector("#next").offsetTop');
+  for (let i = 0; i < 6; i++) {
+    if (i) {
+      const selector = width > 760 ? `.chapters [data-go="${i}"]` : '#next';
+      await evaluate(`document.querySelector('${selector}').click()`);
+      await settled('#work');
     }
-    await page.evaluate('document.querySelector("[data-reel-view=index]").click()');
-    assert.equal(await page.evaluate('document.getElementById("reelViewport").hidden'), true);
-    assert.equal(await page.evaluate('document.querySelectorAll(".reel-index-row").length'), 6);
-    await page.evaluate('document.querySelectorAll(".reel-index-row")[2].click()'); await pause(900);
-    assert.equal(await active(), 2); assert.equal(await page.evaluate('document.activeElement.className'), 'explore-project');
+    const scene = await evaluate(`(() => {
+      const copy = document.querySelector('#copy').getBoundingClientRect();
+      const visual = document.querySelector('#visual').getBoundingClientRect();
+      return {
+        label: document.querySelector('.pick[data-pick="${i}"] strong').textContent.trim(),
+        title: document.querySelector('#copy .headline').getAttribute('aria-label'),
+        selected: document.querySelector('.chapters [aria-current=true]').dataset.go,
+        artwork: document.querySelectorAll('#visual .scene.now svg').length,
+        colour: getComputedStyle(document.querySelector('#show')).backgroundColor,
+        visible: document.querySelectorAll('#visual .scene:not([aria-hidden=true])').length,
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        noOverlap: innerWidth > 760 ? copy.right <= visual.left + 1 : visual.bottom <= copy.top + 1,
+        fits: [...document.querySelectorAll('.headline .mask')].every(mask => mask.scrollWidth <= mask.clientWidth + 1),
+        nextY: document.querySelector('#next').offsetTop
+      };
+    })()`);
+    const context = `${width}px / ${scene.label}`;
+    assert.equal(await active(), i + 1, context);
+    assert.equal(scene.title, scene.label, context);
+    assert.equal(Number(scene.selected), i, context);
+    assert.equal(scene.visible, 1, context);
+    assert.ok(scene.artwork > 0 && scene.label && scene.noOverlap && !scene.overflow && scene.fits, JSON.stringify(scene));
+    assert(Math.abs(scene.nextY - nextY) <= 1, 'Arrows moved: ' + context);
+    colours.add(scene.colour);
+    labels.add(scene.label);
+    await capture(`${width}-scene-${i}`);
+    await panel('#copy .primary', scene.label, `${width}-details-${i}`);
+  }
+  assert.equal(colours.size, 6);
+  assert.equal(labels.size, 6);
+}
 
-    // Keyboard changes scenes; caption follows; drag visibly tracks before release.
-    await press('Home'); await pause(900); assert.equal(await active(), 0);
-    await press('ArrowRight'); await pause(900); assert.equal(await active(), 1);
-    await scrollToReel();
-    const area = await box('#reelViewport'), x = Math.round(area.width * .7), y = Math.round(area.y + 170);
-    const before = await page.evaluate('document.getElementById("reelRail").getBoundingClientRect().x');
-    await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
-    await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x - 110, y, button: 'left', buttons: 1 });
-    const moved = await page.evaluate('document.getElementById("reelRail").getBoundingClientRect().x');
-    assert(moved < before - 80, 'Rail tracks pointer before release');
-    await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x - 110, y, button: 'left', clickCount: 1 });
-    await pause(1100); assert.equal(await active(), 2);
-    // Vertical wheel scrolls the page; explicit horizontal trackpad input navigates.
-    const scrollBefore = await page.evaluate('scrollY');
-    await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaY: 90, deltaX: 0 }); await pause(1100);
-    assert.equal(await active(), 2); assert(await page.evaluate('scrollY') > scrollBefore); await scrollToReel();
-    await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaY: 0, deltaX: 90 }); await pause(1100); assert.equal(await active(), 3);
-    await page.evaluate('document.getElementById("projectReel").focus()'); await press('End'); await pause(1000);
-    await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaY: 600, deltaX: 0 }); await pause(900);
-    assert(await page.evaluate('scrollY') > scrollBefore, 'Last slide releases scroll into profile');
-    await page.evaluate('document.getElementById("projectReel").focus()'); await press('Home'); await pause(900); await scrollToReel();
-    const upBefore = await page.evaluate('scrollY');
-    await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y: 160, deltaY: -400, deltaX: 0 }); await pause(750);
-    assert(await page.evaluate('scrollY') < upBefore, 'First slide releases upward scrolling');
-    // Real touch input; vertical touch remains browser scrolling.
-    await scrollToReel(); await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
-    await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: 160, id: 1 }] });
-    for (let n = 1; n <= 6; n++) { await page.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - n * 20, y: 160, id: 1 }] }); await pause(30); }
-    await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pause(1100); assert.equal(await active(), 1);
-    await page.send('Emulation.setTouchEmulationEnabled', { enabled: false });
-    // Actual computed reduced-motion behavior, including dialog lifecycle.
-    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-    await page.evaluate('document.getElementById("reelNext").click()');
-    assert.equal(await page.evaluate('getComputedStyle(document.getElementById("reelRail")).transitionDuration'), '0s');
-    await page.evaluate('document.querySelector(".is-current .explore-project").click()');
-    assert.equal(await page.evaluate('getComputedStyle(document.querySelector("dialog")).animationName'), 'none');
-    await press('Escape'); await page.waitFor('!document.querySelector("dialog").open');
-    await page.send('Emulation.setEmulatedMedia', { features: [] });
-    results.push({ width, opening: 'coordinated name, surname, copy, curtain and rail sequence', scenes: 6, height: slide.height, neighborPreview: true, details: '6/6 open/close, focus return, background inertness', input: 'keyboard, live mouse drag, vertical wheel, horizontal trackpad, touch swipe', scrolling: 'both boundary exits passed', reducedMotion: 'passed' });
+try {
+  await page.send('Page.bringToFront');
+  for (const [width, height] of viewports) {
+    await page.size(width, height);
+    await page.navigate(origin + '/?scenes=' + width);
+    await waitFor('!!document.querySelector("#visual .scene.now")');
+    await evaluate('document.querySelector("#replay").click()');
+    assert(await evaluate('document.querySelector("#visual .now").getAnimations({subtree:true}).length > 0'));
+    await capture(width + '-opening');
+    await pause(650);
+    await capture(width + '-route');
+    await settled('#work');
+    assert.equal(await active(), 1);
+    assert.equal(await evaluate('document.querySelectorAll("#catalogue .pick").length'), 6);
+    await checkScenes(width);
+
+    await evaluate('document.querySelector(".indexBtn").click()');
+    await waitFor(`Math.abs(document.querySelector("#catalogue").getBoundingClientRect().top -
+      (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0)) < 2`);
+    await evaluate(`document.querySelector('[data-pick="1"]').click()`);
+    await settled('#catalogue');
+    assert.equal(await evaluate('document.querySelectorAll(".fold.open .ixcase").length'), 1);
+    const label = await evaluate(`document.querySelector('[data-pick="1"] strong').textContent.trim()`);
+    await panel('.fold.open [data-case]', label, width + '-index-details');
+    await evaluate('document.querySelector(".fold.open [data-scene]").click()');
+    await waitFor('scrollY === 0');
+    assert.equal(await active(), 2);
+    console.log(width, 'Replayed opening, six scenes and panels, index, focus and layout passed');
   }
   assert.deepEqual(page.errors, []);
-  await fs.writeFile(path.join(output, 'fidelity-results.json'), JSON.stringify({ results, errors: page.errors }, null, 2));
-  console.log(JSON.stringify({ output, results, errors: page.errors }, null, 2));
+  console.log('Captures:', output);
 } finally { await page.close(); }
-
